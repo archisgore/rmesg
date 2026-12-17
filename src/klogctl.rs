@@ -81,8 +81,8 @@ pub const SUGGESTED_POLL_INTERVAL: std::time::Duration = Duration::from_secs(10)
 lazy_static! {
     static ref RE_ENTRY_WITH_TIMESTAMP: Regex = Regex::new(
         r"(?x)^
-        [[:space:]]*<(?P<faclevstr>[[:digit:]]*)>
-        [[:space:]]*([\[][[:space:]]*(?P<timestampstr>[[:digit:]]*\.[[:digit:]]*)[\]][[:space:]]?)?
+        [[:space:]]*<(?P<faclevstr>[[:digit:]]+)>
+        [[:space:]]*([\[][[:space:]]*(?P<timestampstr>[[:digit:]]+\.[[:digit:]]+)[\]][[:space:]]?)?
         (?P<message>.*)
         $"
     )
@@ -454,6 +454,7 @@ pub fn safely_wrapped_klogctl(klogtype: KLogType, buf_u8: &mut [u8]) -> Result<u
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 mod test {
     use super::*;
+    use crate::entry::{LogFacility, LogLevel};
 
     #[test]
     fn get_kernel_buffer_size() {
@@ -570,5 +571,35 @@ mod test {
         let e3r = entries.remove(0);
         let line3again = e3r.to_klog_str().unwrap();
         assert_eq!(line3, line3again);
+    }
+
+    #[test]
+    fn test_entry_from_line_empty_priority_prefix() {
+        let entry = entry_from_line("<>[   12.345681] empty priority").unwrap();
+        assert_eq!(entry.facility, None);
+        assert_eq!(entry.level, None);
+        assert_eq!(entry.timestamp_from_system_start, None);
+        assert_eq!(entry.message, "<>[   12.345681] empty priority");
+    }
+
+    #[test]
+    fn test_entry_from_line_malformed_timestamps() {
+        let dot = entry_from_line("<4>[.] malformed timestamp").unwrap();
+        assert_eq!(dot.facility, Some(LogFacility::Kern));
+        assert_eq!(dot.level, Some(LogLevel::Warning));
+        assert_eq!(dot.timestamp_from_system_start, None);
+        assert_eq!(dot.message, "[.] malformed timestamp");
+
+        let missing_frac = entry_from_line("<4>[12.] missing fractional digits").unwrap();
+        assert_eq!(missing_frac.facility, Some(LogFacility::Kern));
+        assert_eq!(missing_frac.level, Some(LogLevel::Warning));
+        assert_eq!(missing_frac.timestamp_from_system_start, None);
+        assert_eq!(missing_frac.message, "[12.] missing fractional digits");
+
+        let missing_int = entry_from_line("<4>[.34] missing integer digits").unwrap();
+        assert_eq!(missing_int.facility, Some(LogFacility::Kern));
+        assert_eq!(missing_int.level, Some(LogLevel::Warning));
+        assert_eq!(missing_int.timestamp_from_system_start, None);
+        assert_eq!(missing_int.message, "[.34] missing integer digits");
     }
 }
