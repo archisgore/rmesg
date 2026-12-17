@@ -135,6 +135,42 @@ pub enum LogFacility {
 
     #[strum(serialize = "ftp")]
     FTP,
+
+    #[strum(serialize = "ntp")]
+    NTP,
+
+    #[strum(serialize = "audit")]
+    Audit,
+
+    #[strum(serialize = "alert")]
+    Alert,
+
+    #[strum(serialize = "clock")]
+    Clock,
+
+    #[strum(serialize = "local0")]
+    Local0,
+
+    #[strum(serialize = "local1")]
+    Local1,
+
+    #[strum(serialize = "local2")]
+    Local2,
+
+    #[strum(serialize = "local3")]
+    Local3,
+
+    #[strum(serialize = "local4")]
+    Local4,
+
+    #[strum(serialize = "local5")]
+    Local5,
+
+    #[strum(serialize = "local6")]
+    Local6,
+
+    #[strum(serialize = "local7")]
+    Local7,
 }
 
 /// Linux kmesg (kernel message buffer) Log Level.
@@ -191,6 +227,8 @@ impl Display for EntryParsingError {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use num_traits::FromPrimitive;
+    use std::str::FromStr;
 
     #[test]
     fn test_serialize_to_klog() {
@@ -250,5 +288,44 @@ mod tests {
 
         let printed_boxed_entry_struct = format!("{}", boxed_entry_struct);
         assert_eq!(printed_boxed_entry_struct, expected_serialization);
+    }
+
+    #[test]
+    fn test_log_facility_extended_from_u32() {
+        assert_eq!(LogFacility::from_u32(12), Some(LogFacility::NTP));
+        assert_eq!(LogFacility::from_u32(13), Some(LogFacility::Audit));
+        assert_eq!(LogFacility::from_u32(14), Some(LogFacility::Alert));
+        assert_eq!(LogFacility::from_u32(15), Some(LogFacility::Clock));
+        assert_eq!(LogFacility::from_u32(16), Some(LogFacility::Local0));
+        assert_eq!(LogFacility::from_u32(17), Some(LogFacility::Local1));
+        assert_eq!(LogFacility::from_u32(18), Some(LogFacility::Local2));
+        assert_eq!(LogFacility::from_u32(19), Some(LogFacility::Local3));
+        assert_eq!(LogFacility::from_u32(20), Some(LogFacility::Local4));
+        assert_eq!(LogFacility::from_u32(21), Some(LogFacility::Local5));
+        assert_eq!(LogFacility::from_u32(22), Some(LogFacility::Local6));
+        assert_eq!(LogFacility::from_u32(23), Some(LogFacility::Local7));
+        assert_eq!(LogFacility::from_u32(24), None);
+    }
+
+    #[test]
+    fn test_log_facility_extended_display_and_from_str() {
+        let cases = [
+            (LogFacility::NTP, "ntp"),
+            (LogFacility::Audit, "audit"),
+            (LogFacility::Alert, "alert"),
+            (LogFacility::Clock, "clock"),
+            (LogFacility::Local0, "local0"),
+            (LogFacility::Local1, "local1"),
+            (LogFacility::Local2, "local2"),
+            (LogFacility::Local3, "local3"),
+            (LogFacility::Local4, "local4"),
+            (LogFacility::Local5, "local5"),
+            (LogFacility::Local6, "local6"),
+            (LogFacility::Local7, "local7"),
+        ];
+        for (facility, name) in cases {
+            assert_eq!(facility.to_string(), name);
+            assert_eq!(LogFacility::from_str(name), Ok(facility));
+        }
     }
 }
