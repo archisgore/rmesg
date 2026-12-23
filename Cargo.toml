@@ -1,6 +1,6 @@
 [package]
 name = "rmesg"
-version = "1.0.26"
+version = "1.1.0"
 authors = ["Archis Gore <me@archisgore.com>"]
 edition = "2018"
 license = "Apache-2.0"
@@ -31,7 +31,6 @@ extra-traits = ["serde"]
 
 [dependencies]
 libc = "0.2.191"
-cfg-if = "1.0.5"
 errno = "0.3.14"
 lazy_static = "1.5.1"
 regex = "1.13.1"
