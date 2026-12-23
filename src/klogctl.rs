@@ -366,7 +366,7 @@ pub fn entries_from_lines(all_lines: &str) -> Result<Vec<Entry>, EntryParsingErr
 pub fn entry_from_line(line: &str) -> Result<Entry, EntryParsingError> {
     if let Some(klogparts) = RE_ENTRY_WITH_TIMESTAMP.captures(line) {
         let (facility, level) = match klogparts.name("faclevstr") {
-            Some(faclevstr) => common::parse_favlecstr(faclevstr.as_str(), line)?,
+            Some(faclevstr) => common::parse_favlecstr(faclevstr.as_str(), line).unwrap_or((None, None)),
             None => (None, None),
         };
 
@@ -620,5 +620,29 @@ mod test {
         assert_eq!(missing_int.level, Some(LogLevel::Warning));
         assert_eq!(missing_int.timestamp_from_system_start, None);
         assert_eq!(missing_int.message, "[.34] missing integer digits");
+    }
+
+    #[test]
+    fn test_entry_from_line_out_of_range_priority() {
+        let entry = entry_from_line("<192>[   12.345682] out of range facility").unwrap();
+        assert_eq!(entry.facility, None);
+        assert_eq!(entry.level, None);
+        assert_eq!(
+            entry.timestamp_from_system_start,
+            Some(Duration::from_secs_f64(12.345682))
+        );
+        assert_eq!(entry.message, "out of range facility");
+    }
+
+    #[test]
+    fn test_entry_from_line_overflow_priority() {
+        let entry = entry_from_line("<999999999999>[   12.345682] overflow priority").unwrap();
+        assert_eq!(entry.facility, None);
+        assert_eq!(entry.level, None);
+        assert_eq!(
+            entry.timestamp_from_system_start,
+            Some(Duration::from_secs_f64(12.345682))
+        );
+        assert_eq!(entry.message, "overflow priority");
     }
 }
