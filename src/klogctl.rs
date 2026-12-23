@@ -312,10 +312,11 @@ pub fn klog_raw(clear: bool) -> Result<String, RMesgError> {
 
     //adjust buffer capacity to what was read
     real_buffer.resize(bytes_read, 0);
-    let utf8_str = String::from_utf8(real_buffer)?;
+    Ok(klog_bytes_to_string(real_buffer))
+}
 
-    // if incremental,
-    Ok(utf8_str)
+fn klog_bytes_to_string(buf: Vec<u8>) -> String {
+    String::from_utf8(buf).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
 }
 
 /// This is the key safe function that makes the klogctl syslog call with parameters.
@@ -570,5 +571,23 @@ mod test {
         let e3r = entries.remove(0);
         let line3again = e3r.to_klog_str().unwrap();
         assert_eq!(line3, line3again);
+    }
+
+    #[test]
+    fn test_klog_bytes_to_string_valid_utf8() {
+        assert_eq!(
+            klog_bytes_to_string(b"<4>[    1.000000] valid utf8\n".to_vec()),
+            "<4>[    1.000000] valid utf8\n"
+        );
+    }
+
+    #[test]
+    fn test_klog_bytes_to_string_lossy_utf8() {
+        assert_eq!(
+            klog_bytes_to_string(
+                b"<4>[    1.000000] bad \xff byte\n<6>[    2.000000] after\n".to_vec()
+            ),
+            "<4>[    1.000000] bad \u{FFFD} byte\n<6>[    2.000000] after\n"
+        );
     }
 }
