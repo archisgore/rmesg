@@ -60,13 +60,14 @@ Include it in Cargo.toml:
 
 ```.toml
 [dependencies]
-rmesg = "1.0.0"
+rmesg = "2.0"
 ```
 
-Suppots two features:
+Features:
 
-* `async` - Exposes asynchronous Stream API
+* `async` (default) - Exposes asynchronous Stream API
 * `sync` - Exposes synchronous Iterator API
+* `extra-traits` - Derives `serde` `Serialize`/`Deserialize` on the entry types
 
 ### Reading the buffer single-shot (non-blocking)
 

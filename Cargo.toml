@@ -1,6 +1,6 @@
 [package]
 name = "rmesg"
-version = "1.1.0"
+version = "2.0.0"
 authors = ["Archis Gore <me@archisgore.com>"]
 edition = "2018"
 license = "Apache-2.0"
@@ -30,30 +30,29 @@ async = ["clap", "futures", "futures-util", "tokio", "pin-project"]
 extra-traits = ["serde"]
 
 [dependencies]
-libc = "0.2.191"
-errno = "0.3.14"
+libc = "0.2.192"
+errno = "0.3.15"
 lazy_static = "1.5.1"
-regex = "1.13.1"
-# held at 0.27: 0.28 changes the public FromStr::Err type (strum::ParseError) of LogLevel/LogFacility — semver-major
-strum = "0.27"
-strum_macros = "0.27"
+regex = "1.13.2"
+strum = "0.28"
+strum_macros = "0.28"
 num-traits = "0.2.19"
 num-derive = "0.5.1"
 nonblock = "0.2.0"
 
 # Optional - on extra-traits
-serde = { version = "1.0.229", features = ["derive"], optional = true }
+serde = { version = "1.0.230", features = ["derive"], optional = true }
 
 # Optional - only enabled through the "async" feature
-clap = { version = "4.6.7", optional = true }
+clap = { version = "4.6.10", optional = true }
 futures = { version = "0.3.34", optional = true }
 futures-util = { version = "0.3.34", optional = true }
-tokio = { version = "1.54.1", features = ["rt", "fs", "io-util", "macros", "time"], optional = true }
-pin-project = {version = "1.1.13", optional = true }
+tokio = { version = "1.55.0", features = ["rt", "fs", "io-util", "macros", "time"], optional = true }
+pin-project = {version = "1.2.0", optional = true }
 
 [dev-dependencies]
 tokio-stream = { version = "0.1.19" }
-rand = "0.10.3"
+rand = "0.10.5"
 criterion = { version = "0.8.2", features = ["async_tokio"]}
 
 [profile.dev]
