@@ -366,7 +366,9 @@ pub fn entries_from_lines(all_lines: &str) -> Result<Vec<Entry>, EntryParsingErr
 pub fn entry_from_line(line: &str) -> Result<Entry, EntryParsingError> {
     if let Some(klogparts) = RE_ENTRY_WITH_TIMESTAMP.captures(line) {
         let (facility, level) = match klogparts.name("faclevstr") {
-            Some(faclevstr) => common::parse_favlecstr(faclevstr.as_str(), line).unwrap_or((None, None)),
+            Some(faclevstr) => {
+                common::parse_favlecstr(faclevstr.as_str(), line).unwrap_or((None, None))
+            }
             None => (None, None),
         };
 
